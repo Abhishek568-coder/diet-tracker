@@ -13,7 +13,7 @@ body{
   padding:15px;
 }
 
-.container{ max-width:1000px; margin:auto; }
+.container{ max-width:1100px; margin:auto; }
 
 button{
   padding:10px;
@@ -54,13 +54,24 @@ input,select{
   background:white;
   padding:8px;
   border-radius:8px;
-  font-size:10px;
+  font-size:11px;
 }
 
-.days{
+.calendar h4{
+  text-align:center;
+  margin:5px 0;
+}
+
+.weekdays,.days{
   display:grid;
   grid-template-columns:repeat(7,1fr);
   text-align:center;
+}
+
+.weekdays{
+  font-weight:bold;
+  font-size:10px;
+  margin-bottom:4px;
 }
 
 .day{
@@ -243,7 +254,7 @@ function drawChart(){
   let weights=Object.values(data).map(Number);
 
   if(weights.length<2){
-    ctx.fillText("Add at least 2 months to see graph",50,120);
+    ctx.fillText("Add at least 2 months to see graph",60,120);
     return;
   }
 
@@ -262,62 +273,35 @@ function drawChart(){
     let y=h-padding-((val-min)/(max-min||1))*(h-2*padding);
     if(i===0) ctx.moveTo(x,y);
     else ctx.lineTo(x,y);
-    ctx.fillText(months[i],x-15,h-10);
+    ctx.fillText(months[i],x-20,h-10);
   });
 
   ctx.stroke();
 }
 
-/* STREAK FIXED (from today backwards) */
-function updateStreak(){
-  let today=new Date();
-  let streak=0;
-  let best=0;
-
-  let all=[];
-  for(let m=0;m<12;m++){
-    let key=`diet-2026-${m}`;
-    let days=JSON.parse(localStorage.getItem(key))||[];
-    days.forEach(d=>all.push(new Date(2026,m,d)));
-  }
-
-  all.sort((a,b)=>a-b);
-
-  for(let i=0;i<all.length;i++){
-    if(i===0) streak=1;
-    else{
-      let diff=(all[i]-all[i-1])/(1000*60*60*24);
-      if(diff===1) streak++;
-      else streak=1;
-    }
-    if(streak>best) best=streak;
-  }
-
-  // current streak from today
-  let current=0;
-  let checkDate=new Date(today);
-
-  while(true){
-    let found=all.some(d=>d.toDateString()===checkDate.toDateString());
-    if(found){
-      current++;
-      checkDate.setDate(checkDate.getDate()-1);
-    }else break;
-  }
-
-  currentStreak1.innerText=current;
-  bestStreak1.innerText=best;
-  currentStreak2.innerText=current;
-  bestStreak2.innerText=best;
-}
+/* MONTH NAMES */
+const monthNames=[
+"January","February","March","April","May","June",
+"July","August","September","October","November","December"
+];
 
 /* YEAR TRACKER */
 const year=2026;
 const container=document.getElementById("yearContainer");
 
 for(let month=0;month<12;month++){
+
   const cal=document.createElement("div");
   cal.classList.add("calendar");
+
+  const title=document.createElement("h4");
+  title.innerText=monthNames[month];
+  cal.appendChild(title);
+
+  const weekdays=document.createElement("div");
+  weekdays.classList.add("weekdays");
+  weekdays.innerHTML="<div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div>";
+  cal.appendChild(weekdays);
 
   const daysDiv=document.createElement("div");
   daysDiv.classList.add("days");
@@ -328,8 +312,7 @@ for(let month=0;month<12;month++){
   let saved=JSON.parse(localStorage.getItem(key))||[];
 
   for(let i=0;i<first;i++){
-    let empty=document.createElement("div");
-    daysDiv.appendChild(empty);
+    daysDiv.appendChild(document.createElement("div"));
   }
 
   for(let d=1;d<=total;d++){
@@ -356,6 +339,34 @@ for(let month=0;month<12;month++){
   container.appendChild(cal);
 }
 
+/* STREAK */
+function updateStreak(){
+  let all=[];
+  for(let m=0;m<12;m++){
+    let key=`diet-2026-${m}`;
+    let days=JSON.parse(localStorage.getItem(key))||[];
+    days.forEach(d=>all.push(new Date(2026,m,d)));
+  }
+
+  all.sort((a,b)=>a-b);
+
+  let streak=0,best=0;
+  for(let i=0;i<all.length;i++){
+    if(i===0) streak=1;
+    else{
+      let diff=(all[i]-all[i-1])/(1000*60*60*24);
+      if(diff===1) streak++;
+      else streak=1;
+    }
+    if(streak>best) best=streak;
+  }
+
+  currentStreak1.innerText=streak;
+  bestStreak1.innerText=best;
+  currentStreak2.innerText=streak;
+  bestStreak2.innerText=best;
+}
+
 /* LOAD */
 window.onload=function(){
   let saved=JSON.parse(localStorage.getItem("personalDetails"));
@@ -371,6 +382,7 @@ window.onload=function(){
   updateStreak();
   drawChart();
 };
+
 </script>
 
 </body>
